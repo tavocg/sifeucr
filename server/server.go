@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net"
 	"net/http"
 	"strconv"
@@ -54,6 +55,8 @@ func Run(ctx context.Context, cfg Config) error {
 	if err != nil {
 		return fmt.Errorf("listen on %s: %w", srv.Addr, err)
 	}
+	slog.InfoContext(ctx, "server listening", "addr", ln.Addr().String())
+
 	if cfg.MaxConns > 0 {
 		ln = &limitedListener{Listener: ln, slots: make(chan struct{}, cfg.MaxConns)}
 	}
@@ -68,6 +71,7 @@ func Run(ctx context.Context, cfg Config) error {
 		}
 		return err
 	case <-ctx.Done():
+		slog.DebugContext(ctx, "server shutting down")
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), shutdownTimeout)
 		defer cancel()
 		if err := srv.Shutdown(shutdownCtx); err != nil {
