@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 
 	"github.com/tavocg/sifeucr/db/backend"
 	"github.com/tavocg/sifeucr/db/backend/glue"
@@ -32,6 +33,7 @@ func Init(ctx context.Context, connStr string) error {
 	}
 
 	store.backend = b
+	slog.DebugContext(ctx, "database initialized")
 	return nil
 }
 
@@ -45,7 +47,11 @@ func Migrate(ctx context.Context, connStr string) error {
 	if err := b.Migrate(ctx); err != nil {
 		return errors.Join(fmt.Errorf("migrate database: %w", err), b.Close())
 	}
-	return b.Close()
+	if err := b.Close(); err != nil {
+		return err
+	}
+	slog.InfoContext(ctx, "database migrated")
+	return nil
 }
 
 func open(ctx context.Context, connStr string) (backend.Backend, error) {
@@ -77,5 +83,6 @@ func Close() error {
 
 	err := store.backend.Close()
 	store.backend = nil
+	slog.Debug("database closed")
 	return err
 }
