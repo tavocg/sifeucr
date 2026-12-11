@@ -5,6 +5,8 @@ import (
 	"context"
 	"database/sql"
 
+	_ "github.com/ncruces/go-sqlite3/driver"
+	_ "github.com/ncruces/go-sqlite3/embed"
 	"github.com/tavocg/sifeucr/db/backend"
 	"github.com/tavocg/sifeucr/db/backend/sqlite/gen"
 )
