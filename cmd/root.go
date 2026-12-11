@@ -20,6 +20,7 @@ package cmd
 
 import (
 	"os"
+	"path/filepath"
 
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
@@ -46,8 +47,11 @@ func Execute() {
 func init() {
 	cobra.OnInitialize(initConfig)
 
-	rootCmd.PersistentFlags().StringVar(&cfgFile, "config", "", "config file")
+	rootCmd.PersistentFlags().StringVar(&cfgFile, "config", "", "config file (default \""+meta.AppName+".toml"+"\")")
 
 	rootCmd.PersistentFlags().Bool("dev", false, "dev mode")
 	cobra.CheckErr(viper.BindPFlag("dev", rootCmd.PersistentFlags().Lookup("dev")))
+
+	rootCmd.PersistentFlags().String("db", filepath.Join("data", "db.sqlite"), "database connection string")
+	cobra.CheckErr(viper.BindPFlag("db", rootCmd.PersistentFlags().Lookup("db")))
 }

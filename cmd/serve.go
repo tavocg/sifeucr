@@ -13,7 +13,7 @@ import (
 // serveCmd represents the serve command
 var serveCmd = &cobra.Command{
 	Use:   "serve",
-	Short: "A brief description of your command",
+	Short: "Start server (default)",
 	RunE:  serve,
 }
 
