@@ -7,7 +7,8 @@ import (
 	"embed"
 	"net/url"
 
-	_ "github.com/ncruces/go-sqlite3/driver"
+	"github.com/ncruces/go-sqlite3"
+	driver "github.com/ncruces/go-sqlite3/driver"
 	_ "github.com/ncruces/go-sqlite3/embed"
 	"github.com/tavocg/sifeucr/db/backend"
 	"github.com/tavocg/sifeucr/db/backend/migration"
@@ -43,8 +44,12 @@ func (b *SQLite) Migrate(ctx context.Context) error {
 	return tx.Commit()
 }
 
+func initConn(c *sqlite3.Conn) error {
+	return c.Exec(`PRAGMA foreign_keys = ON`)
+}
+
 func NewSQLite(ctx context.Context, connString string) (*SQLite, error) {
-	db, err := sql.Open("sqlite3", connString)
+	db, err := driver.Open(connString, initConn)
 	if err != nil {
 		return nil, err
 	}
