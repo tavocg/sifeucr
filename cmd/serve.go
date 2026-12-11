@@ -1,6 +1,6 @@
 /*
-Copyright © 2026 Gustavo Calvo <gustavo.calvogutierrez@ucr.ac.cr>
-*/
+ * Copyright © 2026 Gustavo Calvo <gustavo.calvogutierrez@ucr.ac.cr>
+ */
 
 package cmd
 
