@@ -27,20 +27,13 @@ dev = false
 #   `postgres://localhost/sifeucr`
 db = "data/db.sqlite"
 
-# HTTP server (used by `serve`)
-# Address to listen on and port
+[server]
 host = "127.0.0.1"
 port = 8080
-
-# Maximum number of simultaneous connections; 0 disables the limit
 max_conns = 100
-
-# Timeouts
 read_timeout = "30s"
 read_header_timeout = "5s"
 write_timeout = "30s"
 idle_timeout = "120s"
-
-# Request header limits (http.Server does not limit the body size)
 max_header_bytes = 1048576
 max_header_values = 500
