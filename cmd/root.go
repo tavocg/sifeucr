@@ -1,29 +1,39 @@
-// Package cmd configures and runs the sifeucr HTTP server.
+/*
+Copyright © 2026 Gustavo Calvo <gustavo.calvogutierrez@ucr.ac.cr>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program. If not, see <http://www.gnu.org/licenses/>.
+*/
+
+// Package cmd handles command line interface
 package cmd
 
 import (
 	"errors"
 	"os"
-	"path/filepath"
-	"slices"
+	"runtime"
 	"strings"
 
-	"github.com/joho/godotenv"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
+	"github.com/tavocg/sifeucr/meta"
 )
 
 var cfgFile string
 
 var rootCmd = &cobra.Command{
 	Use:   "sifeucr",
-	Short: "Run the sifeucr HTTP server",
-	Long: `sifeucr serves REST APIs and small HTML pages.
-Run sifeucr or sifeucr serve to start the server. Configure it using sifeucr.yaml,
-SIFEUCR_ environment variables or command-line flags.`,
-	RunE: func(cmd *cobra.Command, args []string) error {
-		return runServerFromConfig()
-	},
+	Short: "Sistema Integrado de la FEUCR",
 }
 
 func Execute() {
@@ -36,64 +46,68 @@ func Execute() {
 func init() {
 	cobra.OnInitialize(initConfig)
 
-	rootCmd.PersistentFlags().StringVar(&cfgFile, "config", "", "config file path")
+	rootCmd.PersistentFlags().StringVar(&cfgFile, "config", "", "config file")
+
+	rootCmd.PersistentFlags().Bool("dev", false, "dev mode")
+	cobra.CheckErr(viper.BindPFlag("dev", rootCmd.PersistentFlags().Lookup("dev")))
 }
 
 func initConfig() {
-	_ = godotenv.Load()
-
 	if cfgFile != "" {
 		viper.SetConfigFile(cfgFile)
 	} else {
-		for _, d := range findConfigDirs() {
+		for _, d := range configDirs() {
 			viper.AddConfigPath(d)
 		}
 
-		viper.SetConfigType("yaml")
-		viper.SetConfigName("sifeucr")
+		viper.SetConfigType("toml")
+		viper.SetConfigName(meta.AppName)
 	}
 
-	viper.SetEnvPrefix("SIFEUCR")
+	viper.SetEnvPrefix(strings.ToUpper(meta.AppName))
 	viper.SetEnvKeyReplacer(strings.NewReplacer(".", "_", "-", "_"))
 	viper.AutomaticEnv()
 
-	err := viper.ReadInConfig()
 	var notFound viper.ConfigFileNotFoundError
-	if err != nil && !errors.As(err, &notFound) {
+	if err := viper.ReadInConfig(); err != nil && !errors.As(err, &notFound) {
 		cobra.CheckErr(err)
 	}
 }
 
-func findConfigDirs() []string {
+func configDirs() []string {
 	dirs := []string{}
 
-	if wd, err := os.Getwd(); err == nil && wd != "" {
-		dirs = append(dirs, wd)
+	if cwd, err := os.Getwd(); err != nil {
+		dirs = append(dirs, cwd)
 	}
 
-	if xdgCfgDir := os.Getenv("XDG_CONFIG_HOME"); xdgCfgDir != "" {
-		if !slices.Contains(dirs, xdgCfgDir) {
-			dirs = append(dirs, xdgCfgDir)
-		}
+	if home, err := os.UserConfigDir(); err != nil {
+		dirs = append(dirs, home)
 	}
 
-	if home, err := os.UserHomeDir(); err == nil && home != "" {
-		defCfgDir := filepath.Join(home, ".config")
-		if !slices.Contains(dirs, defCfgDir) {
-			dirs = append(dirs, defCfgDir)
-		}
+	if system, err := systemConfigDir(); err != nil {
+		dirs = append(dirs, system)
 	}
-
-	dirs = append(dirs, "/usr/local/etc", "/etc")
 
 	return dirs
 }
 
-func mustBindPersistentFlag(key string, cmd *cobra.Command, name string) {
-	flag := cmd.PersistentFlags().Lookup(name)
-	if flag == nil {
-		panic("missing persistent flag: " + name)
+func systemConfigDir() (string, error) {
+	var dir string
+
+	switch runtime.GOOS {
+	case "windows":
+		dir = os.Getenv("ProgramData")
+		if dir == "" {
+			return "", errors.New("%ProgramData% is not defined")
+		}
+
+	case "darwin":
+		dir = "/Library/Application Support"
+
+	default:
+		dir = "/etc"
 	}
 
-	cobra.CheckErr(viper.BindPFlag(key, flag))
+	return dir, nil
 }
