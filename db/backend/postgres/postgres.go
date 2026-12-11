@@ -3,6 +3,7 @@ package postgres
 
 import (
 	"context"
+	"embed"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -16,6 +17,13 @@ type Postgres struct {
 }
 
 var _ backend.Backend = (*Postgres)(nil)
+
+//go:embed migrations/*.up.sql
+var migrations embed.FS
+
+func (b *Postgres) Migrate(ctx context.Context) error {
+	return nil
+}
 
 func NewPostgres(ctx context.Context, connString string) (*Postgres, error) {
 	pool, err := pgxpool.New(ctx, connString)

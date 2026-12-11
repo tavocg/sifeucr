@@ -9,6 +9,7 @@ import (
 
 type Backend interface {
 	Close() error
+	Migrate(ctx context.Context) error
 	Tx(ctx context.Context, fn func(Querier) error) error
 	Querier
 }

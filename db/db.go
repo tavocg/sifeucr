@@ -4,6 +4,7 @@ package db
 import (
 	"context"
 	"errors"
+	"fmt"
 
 	"github.com/tavocg/sifeucr/db/backend"
 	"github.com/tavocg/sifeucr/db/backend/glue"
@@ -25,12 +26,15 @@ func Init(ctx context.Context, connStr string) error {
 	if err != nil {
 		return err
 	}
+
+	if err := b.Migrate(ctx); err != nil {
+		return errors.Join(fmt.Errorf("migrate database: %w", err), b.Close())
+	}
+
 	store.backend = b
 	return nil
 }
 
-// open accepts PostgreSQL and MySQL URLs, MySQL driver DSNs, and SQLite paths
-// or URIs.
 func open(ctx context.Context, connStr string) (backend.Backend, error) {
 	var b backend.Backend
 	var err error

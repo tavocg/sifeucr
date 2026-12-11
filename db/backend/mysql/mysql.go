@@ -4,6 +4,7 @@ package mysql
 import (
 	"context"
 	"database/sql"
+	"embed"
 	"errors"
 	"net"
 	"net/url"
@@ -15,11 +16,19 @@ import (
 )
 
 type MySQL struct {
-	db *sql.DB
+	db  *sql.DB
+	cfg *driver.Config
 	*gen.Queries
 }
 
 var _ backend.Backend = (*MySQL)(nil)
+
+//go:embed migrations/*.up.sql
+var migrations embed.FS
+
+func (b *MySQL) Migrate(ctx context.Context) error {
+	return nil
+}
 
 func NewMySQL(ctx context.Context, connString string) (*MySQL, error) {
 	cfg, err := parseConfig(connString)
@@ -35,7 +44,7 @@ func NewMySQL(ctx context.Context, connString string) (*MySQL, error) {
 		db.Close()
 		return nil, err
 	}
-	return &MySQL{db: db, Queries: gen.New(db)}, nil
+	return &MySQL{db: db, cfg: cfg, Queries: gen.New(db)}, nil
 }
 
 func parseConfig(connString string) (*driver.Config, error) {

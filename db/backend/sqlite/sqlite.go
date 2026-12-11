@@ -4,6 +4,8 @@ package sqlite
 import (
 	"context"
 	"database/sql"
+	"embed"
+	"net/url"
 
 	_ "github.com/ncruces/go-sqlite3/driver"
 	_ "github.com/ncruces/go-sqlite3/embed"
@@ -18,12 +20,25 @@ type SQLite struct {
 
 var _ backend.Backend = (*SQLite)(nil)
 
+//go:embed migrations/*.up.sql
+var migrations embed.FS
+
+func (b *SQLite) Migrate(ctx context.Context) error {
+	return nil
+}
+
 func NewSQLite(ctx context.Context, connString string) (*SQLite, error) {
 	db, err := sql.Open("sqlite3", connString)
 	if err != nil {
 		return nil, err
 	}
 
+	// Keep the migrated in-memory database on the same connection for all queries.
+	uri, _ := url.Parse(connString)
+	if connString == ":memory:" || (uri != nil && uri.Scheme == "file" &&
+		(uri.Opaque == ":memory:" || uri.Query().Get("mode") == "memory")) {
+		db.SetMaxOpenConns(1)
+	}
 	if err := db.PingContext(ctx); err != nil {
 		db.Close()
 		return nil, err
