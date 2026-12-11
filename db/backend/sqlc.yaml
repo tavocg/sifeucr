@@ -16,3 +16,11 @@ sql:
         package: "gen"
         out: "postgres/gen"
         sql_package: "pgx/v5"
+  - engine: "mysql"
+    schema: "mysql/migrations"
+    queries: "mysql/queries"
+    gen:
+      go:
+        package: "gen"
+        out: "mysql/gen"
+        sql_package: "database/sql"
