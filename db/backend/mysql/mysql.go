@@ -4,8 +4,12 @@ package mysql
 import (
 	"context"
 	"database/sql"
+	"errors"
+	"net"
+	"net/url"
+	"strings"
 
-	_ "github.com/go-sql-driver/mysql"
+	driver "github.com/go-sql-driver/mysql"
 	"github.com/tavocg/sifeucr/db/backend"
 	"github.com/tavocg/sifeucr/db/backend/mysql/gen"
 )
@@ -18,15 +22,55 @@ type MySQL struct {
 var _ backend.Backend = (*MySQL)(nil)
 
 func NewMySQL(ctx context.Context, connString string) (*MySQL, error) {
-	db, err := sql.Open("mysql", connString)
+	cfg, err := parseConfig(connString)
 	if err != nil {
 		return nil, err
 	}
+	connector, err := driver.NewConnector(cfg)
+	if err != nil {
+		return nil, err
+	}
+	db := sql.OpenDB(connector)
 	if err := db.PingContext(ctx); err != nil {
 		db.Close()
 		return nil, err
 	}
 	return &MySQL{db: db, Queries: gen.New(db)}, nil
+}
+
+func parseConfig(connString string) (*driver.Config, error) {
+	if !strings.HasPrefix(connString, "mysql://") {
+		return driver.ParseDSN(connString)
+	}
+
+	u, err := url.Parse(connString)
+	if err != nil || u.Fragment != "" {
+		return nil, errors.New("invalid MySQL URL")
+	}
+	params, err := url.ParseQuery(u.RawQuery)
+	if err != nil {
+		return nil, errors.New("invalid MySQL URL parameters")
+	}
+	host := u.Hostname()
+	if host == "" {
+		host = "127.0.0.1"
+	}
+	port := u.Port()
+	if port == "" {
+		port = "3306"
+	}
+	// Let the driver interpret its own options, including TLS and timeouts.
+	dsn := "tcp(" + net.JoinHostPort(host, port) + ")/" + url.PathEscape(strings.TrimPrefix(u.Path, "/"))
+	if len(params) > 0 {
+		dsn += "?" + params.Encode()
+	}
+	cfg, err := driver.ParseDSN(dsn)
+	if err != nil {
+		return nil, err
+	}
+	cfg.User = u.User.Username()
+	cfg.Passwd, _ = u.User.Password()
+	return cfg, nil
 }
 
 func (b *MySQL) Close() error {
