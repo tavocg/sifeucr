@@ -3,9 +3,9 @@ package db
 import (
 	"context"
 	"errors"
-	"strings"
 
 	"github.com/tavocg/sifeucr/db/backend"
+	"github.com/tavocg/sifeucr/db/backend/glue"
 	"github.com/tavocg/sifeucr/db/backend/mysql"
 	"github.com/tavocg/sifeucr/db/backend/postgres"
 	"github.com/tavocg/sifeucr/db/backend/sqlite"
@@ -28,30 +28,27 @@ func Init(ctx context.Context, connStr string) error {
 	return nil
 }
 
-// open accepts PostgreSQL URLs, MySQL driver DSNs prefixed with "mysql:",
-// and SQLite filenames, file: URIs or :memory:.
+// open accepts PostgreSQL and MySQL URLs, MySQL driver DSNs, and SQLite paths
+// or URIs.
 func open(ctx context.Context, connStr string) (backend.Backend, error) {
 	var b backend.Backend
 	var err error
-	scheme, rest, _ := strings.Cut(connStr, ":")
-	switch {
-	case strings.TrimSpace(connStr) == "":
-		return nil, errors.New("empty database connection string")
-	case strings.HasPrefix(connStr, "postgres://"), strings.HasPrefix(connStr, "postgresql://"):
-		b, err = postgres.NewPostgres(ctx, connStr)
-	case strings.HasPrefix(connStr, "mysql:"):
-		if rest == "" || strings.HasPrefix(rest, "//") {
-			return nil, errors.New("expected mysql: followed by a MySQL driver DSN")
-		}
-		b, err = mysql.NewMySQL(ctx, rest)
-	case scheme != "file" && strings.HasPrefix(rest, "//"):
-		return nil, errors.New("unsupported database URL scheme")
+
+	switch driver, dsn, parseErr := glue.Parse(connStr); driver {
+	case glue.SQLite:
+		b, err = sqlite.NewSQLite(ctx, dsn)
+	case glue.Postgres:
+		b, err = postgres.NewPostgres(ctx, dsn)
+	case glue.MySQL:
+		b, err = mysql.NewMySQL(ctx, dsn)
 	default:
-		b, err = sqlite.NewSQLite(ctx, connStr)
+		return nil, parseErr
 	}
+
 	if err != nil {
 		return nil, err
 	}
+
 	return b, nil
 }
 
