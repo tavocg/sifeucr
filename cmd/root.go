@@ -32,8 +32,11 @@ import (
 var cfgFile string
 
 var rootCmd = &cobra.Command{
-	Use:   "sifeucr",
-	Short: "Sistema Integrado de la FEUCR",
+	Use:   meta.AppName,
+	Short: meta.AppDescription,
+	RunE: func(cmd *cobra.Command, args []string) error {
+		return cmd.Help()
+	},
 }
 
 func Execute() {
