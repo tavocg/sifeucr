@@ -1,0 +1,28 @@
+# - sifeucr.toml ------------------------------------------------------|
+# | There are three ways to configure this program's runtime behavior: |
+# |                                                                    |
+# | 1. CLI arguments, like `--dev`                                     |
+# |    These match configuration options here, but with `-` separator. |
+# |                                                                    |
+# | 2. Environment variables, like `SIFEUCR_DEV`                       |
+# |    These are prefixed `SIFEUCR_` and are all-caps.                 |
+# |                                                                    |
+# | 3. Configuration file (like this one)                              |
+# |    These are prefixed `SIFEUCR_` and are all-caps.                 |
+# |                                                                    |
+# | The values set in this example configuration file are the default  |
+# | behavior.                                                          |
+# ---------------------------------------------------------------------|
+
+# Production (default):
+# - JSON logger
+# Development:
+# - Text logger
+dev = false
+
+# Database connection string
+# Examples:
+#   `data/db.sqlite` (default)
+#   `app:pass@tcp(localhost:3306)/sifeucr`
+#   `postgres://localhost/sifeucr`
+db = "data/db.sqlite"
