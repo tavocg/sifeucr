@@ -10,7 +10,6 @@ import (
 	"github.com/tavocg/sifeucr/db"
 )
 
-// migrateCmd represents the migrate command
 var migrateCmd = &cobra.Command{
 	Use:   "migrate",
 	Short: "Run database migrations",
