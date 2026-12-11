@@ -19,7 +19,7 @@
  */
 
 CREATE TABLE IF NOT EXISTS schema (
-  id INTEGER PRIMARY KEY CHECK (id = 1),
+  id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
   version INTEGER NOT NULL CHECK (version >= 0)
 ) STRICT;
 
