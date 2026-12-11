@@ -11,6 +11,8 @@ import (
 	"github.com/tavocg/sifeucr/meta"
 )
 
+var envPrefix = strings.ToUpper(meta.AppName)
+
 func initConfig() {
 	if cfgFile != "" {
 		viper.SetConfigFile(cfgFile)
@@ -23,7 +25,7 @@ func initConfig() {
 		viper.SetConfigName(meta.AppName)
 	}
 
-	viper.SetEnvPrefix(strings.ToUpper(meta.AppName))
+	viper.SetEnvPrefix(envPrefix)
 	viper.SetEnvKeyReplacer(strings.NewReplacer(".", "_", "-", "_"))
 	viper.AutomaticEnv()
 
