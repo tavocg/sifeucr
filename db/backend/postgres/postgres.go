@@ -8,6 +8,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/tavocg/sifeucr/db/backend"
+	"github.com/tavocg/sifeucr/db/backend/migration"
 	"github.com/tavocg/sifeucr/db/backend/postgres/gen"
 )
 
@@ -22,7 +23,15 @@ var _ backend.Backend = (*Postgres)(nil)
 var migrations embed.FS
 
 func (b *Postgres) Migrate(ctx context.Context) error {
-	return nil
+	return pgx.BeginFunc(ctx, b.pool, func(tx pgx.Tx) error {
+		return migration.Run(ctx, migrations,
+			func(ctx context.Context, query string) error {
+				_, err := tx.Exec(ctx, query)
+				return err
+			},
+			b.WithTx(tx),
+		)
+	})
 }
 
 func NewPostgres(ctx context.Context, connString string) (*Postgres, error) {

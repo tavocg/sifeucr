@@ -10,6 +10,7 @@ import (
 	_ "github.com/ncruces/go-sqlite3/driver"
 	_ "github.com/ncruces/go-sqlite3/embed"
 	"github.com/tavocg/sifeucr/db/backend"
+	"github.com/tavocg/sifeucr/db/backend/migration"
 	"github.com/tavocg/sifeucr/db/backend/sqlite/gen"
 )
 
@@ -24,7 +25,22 @@ var _ backend.Backend = (*SQLite)(nil)
 var migrations embed.FS
 
 func (b *SQLite) Migrate(ctx context.Context) error {
-	return nil
+	tx, err := b.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	if err := migration.Run(ctx, migrations,
+		func(ctx context.Context, query string) error {
+			_, err := tx.ExecContext(ctx, query)
+			return err
+		},
+		b.WithTx(tx),
+	); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 func NewSQLite(ctx context.Context, connString string) (*SQLite, error) {

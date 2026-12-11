@@ -12,6 +12,7 @@ import (
 
 	driver "github.com/go-sql-driver/mysql"
 	"github.com/tavocg/sifeucr/db/backend"
+	"github.com/tavocg/sifeucr/db/backend/migration"
 	"github.com/tavocg/sifeucr/db/backend/mysql/gen"
 )
 
@@ -27,7 +28,22 @@ var _ backend.Backend = (*MySQL)(nil)
 var migrations embed.FS
 
 func (b *MySQL) Migrate(ctx context.Context) error {
-	return nil
+	tx, err := b.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	if err := migration.Run(ctx, migrations,
+		func(ctx context.Context, query string) error {
+			_, err := tx.ExecContext(ctx, query)
+			return err
+		},
+		b.WithTx(tx),
+	); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 func NewMySQL(ctx context.Context, connString string) (*MySQL, error) {
@@ -35,6 +51,8 @@ func NewMySQL(ctx context.Context, connString string) (*MySQL, error) {
 	if err != nil {
 		return nil, err
 	}
+	// Migration files contain several statements that are sent in one call.
+	cfg.MultiStatements = true
 	connector, err := driver.NewConnector(cfg)
 	if err != nil {
 		return nil, err

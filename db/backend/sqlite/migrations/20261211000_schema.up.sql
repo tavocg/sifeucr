@@ -14,7 +14,8 @@
  * ```
  *
  * Database migrations are run by the application inside a transaction with
- * deferred rollback, no need to explicitly write this logic in the DDL.
+ * deferred rollback. MySQL implicitly commits DDL, so migrations are also
+ * written to be idempotent and to bump schema.version monotonically.
  */
 
 CREATE TABLE IF NOT EXISTS schema (

@@ -5,4 +5,4 @@ CREATE TABLE IF NOT EXISTS `schema` (
 
 INSERT INTO `schema` (id, version)
 VALUES (1, 0)
-ON DUPLICATE KEY UPDATE id = 1;
+ON DUPLICATE KEY UPDATE version = GREATEST(version, 0);

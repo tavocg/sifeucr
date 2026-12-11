@@ -5,9 +5,9 @@ Copyright © 2026 Gustavo Calvo <gustavo.calvogutierrez@ucr.ac.cr>
 package cmd
 
 import (
-	"fmt"
-
 	"github.com/spf13/cobra"
+	"github.com/spf13/viper"
+	"github.com/tavocg/sifeucr/db"
 )
 
 // migrateCmd represents the migrate command
@@ -22,6 +22,5 @@ func init() {
 }
 
 func migrate(cmd *cobra.Command, args []string) error {
-	fmt.Println("migrate called")
-	return nil
+	return db.Migrate(cmd.Context(), viper.GetString("db"))
 }

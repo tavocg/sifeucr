@@ -35,6 +35,19 @@ func Init(ctx context.Context, connStr string) error {
 	return nil
 }
 
+// Migrate opens a connection, runs its migrations and closes it. Unlike Init,
+// it does not keep the connection around.
+func Migrate(ctx context.Context, connStr string) error {
+	b, err := open(ctx, connStr)
+	if err != nil {
+		return err
+	}
+	if err := b.Migrate(ctx); err != nil {
+		return errors.Join(fmt.Errorf("migrate database: %w", err), b.Close())
+	}
+	return b.Close()
+}
+
 func open(ctx context.Context, connStr string) (backend.Backend, error) {
 	var b backend.Backend
 	var err error
