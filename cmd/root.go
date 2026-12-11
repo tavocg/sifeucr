@@ -19,6 +19,7 @@
 package cmd
 
 import (
+	"log/slog"
 	"os"
 	"path/filepath"
 
@@ -43,7 +44,7 @@ func Execute() {
 }
 
 func init() {
-	cobra.OnInitialize(initConfig)
+	cobra.OnInitialize(initConfig, initLogger)
 
 	rootCmd.PersistentFlags().StringVar(&cfgFile, "config", "", "config file (default \""+meta.AppName+".toml"+"\")")
 
@@ -52,4 +53,29 @@ func init() {
 
 	rootCmd.PersistentFlags().String("db", filepath.Join("data", "db.sqlite"), "database connection string")
 	cobra.CheckErr(viper.BindPFlag("db", rootCmd.PersistentFlags().Lookup("db")))
+
+	rootCmd.PersistentFlags().String("log-level", "info", "log level (debug, info, warn, error)")
+	cobra.CheckErr(viper.BindPFlag("log_level", rootCmd.PersistentFlags().Lookup("log-level")))
+}
+
+// initLogger sets the default logger after config is loaded, so every slog
+// call in the app uses the same handler: text in dev mode, JSON otherwise.
+func initLogger() {
+	levelName := viper.GetString("log_level")
+	// Dev mode forces debug regardless of log_level.
+	if viper.GetBool("dev") {
+		levelName = "debug"
+	}
+	var level slog.Level
+	if err := level.UnmarshalText([]byte(levelName)); err != nil {
+		cobra.CheckErr(err)
+	}
+	opts := &slog.HandlerOptions{Level: level}
+	var h slog.Handler
+	if viper.GetBool("dev") {
+		h = slog.NewTextHandler(os.Stderr, opts)
+	} else {
+		h = slog.NewJSONHandler(os.Stderr, opts)
+	}
+	slog.SetDefault(slog.New(h))
 }
