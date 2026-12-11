@@ -1,12 +1,115 @@
 // Package server implements initialization and routing
 package server
 
-import "net/http"
+import (
+	"context"
+	"errors"
+	"fmt"
+	"net"
+	"net/http"
+	"strconv"
+	"sync"
+	"time"
+)
 
-func Mux(srv *http.Server) http.Handler {
+// Config holds the HTTP server settings. Zero timeouts mean no timeout, and
+// MaxConns <= 0 disables the connection limit.
+type Config struct {
+	Host                string
+	Port                int
+	MaxConns            int
+	ReadTimeout         time.Duration
+	ReadHeaderTimeout   time.Duration
+	WriteTimeout        time.Duration
+	IdleTimeout         time.Duration
+	MaxHeaderBytes      int
+	MaxHeaderValueCount int
+}
+
+func handler() http.Handler {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /", root)
 
 	return mux
+}
+
+const shutdownTimeout = 5 * time.Second
+
+// Run starts the HTTP server and blocks until ctx is canceled or Serve fails.
+// On cancellation it tries a graceful shutdown.
+func Run(ctx context.Context, cfg Config) error {
+	srv := &http.Server{
+		Addr:                net.JoinHostPort(cfg.Host, strconv.Itoa(cfg.Port)),
+		ReadTimeout:         cfg.ReadTimeout,
+		ReadHeaderTimeout:   cfg.ReadHeaderTimeout,
+		WriteTimeout:        cfg.WriteTimeout,
+		IdleTimeout:         cfg.IdleTimeout,
+		MaxHeaderBytes:      cfg.MaxHeaderBytes,
+		MaxHeaderValueCount: cfg.MaxHeaderValueCount,
+	}
+	srv.Handler = handler()
+
+	ln, err := net.Listen("tcp", srv.Addr)
+	if err != nil {
+		return fmt.Errorf("listen on %s: %w", srv.Addr, err)
+	}
+	if cfg.MaxConns > 0 {
+		ln = &limitedListener{Listener: ln, slots: make(chan struct{}, cfg.MaxConns)}
+	}
+
+	errCh := make(chan error, 1)
+	go func() { errCh <- srv.Serve(ln) }()
+
+	select {
+	case err := <-errCh:
+		if errors.Is(err, http.ErrServerClosed) {
+			return nil
+		}
+		return err
+	case <-ctx.Done():
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), shutdownTimeout)
+		defer cancel()
+		if err := srv.Shutdown(shutdownCtx); err != nil {
+			return errors.Join(fmt.Errorf("shutdown server: %w", err), srv.Close())
+		}
+		return nil
+	}
+}
+
+// limitedListener drops new connections while the limit is reached, instead
+// of returning an error from Accept (which would stop the whole server).
+type limitedListener struct {
+	net.Listener
+	slots chan struct{}
+}
+
+func (l *limitedListener) Accept() (net.Conn, error) {
+	for {
+		conn, err := l.Listener.Accept()
+		if err != nil {
+			return nil, err
+		}
+		select {
+		case l.slots <- struct{}{}:
+			return &limitedConn{Conn: conn, slots: l.slots}, nil
+		default:
+			conn.Close()
+		}
+	}
+}
+
+type limitedConn struct {
+	net.Conn
+	slots chan struct{}
+	once  sync.Once
+}
+
+func (c *limitedConn) Close() error {
+	var err error
+	c.once.Do(func() {
+		err = c.Conn.Close()
+		<-c.slots
+	})
+	return err
 }

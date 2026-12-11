@@ -32,9 +32,7 @@ var cfgFile string
 var rootCmd = &cobra.Command{
 	Use:   meta.AppName,
 	Short: meta.AppDescription,
-	RunE: func(cmd *cobra.Command, args []string) error {
-		return cmd.Help()
-	},
+	RunE:  serve,
 }
 
 func Execute() {
