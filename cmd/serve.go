@@ -6,6 +6,7 @@ package cmd
 
 import (
 	"fmt"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
@@ -77,7 +78,7 @@ func serve(cmd *cobra.Command, args []string) error {
 	}
 	defer db.Close()
 
-	return server.Run(ctx, server.Config{
+	cfg := server.Config{
 		Host:                viper.GetString("server.host"),
 		Port:                port,
 		MaxConns:            viper.GetInt("server.max_conns"),
@@ -87,5 +88,25 @@ func serve(cmd *cobra.Command, args []string) error {
 		IdleTimeout:         viper.GetDuration("server.idle_timeout"),
 		MaxHeaderBytes:      viper.GetInt("server.max_header_bytes"),
 		MaxHeaderValueCount: viper.GetInt("server.max_header_values"),
-	})
+	}
+
+	slog.InfoContext(ctx, "server started")
+	slog.DebugContext(ctx, "server config",
+		"host", cfg.Host,
+		"port", cfg.Port,
+		"max_conns", cfg.MaxConns,
+		"read_timeout", cfg.ReadTimeout.String(),
+		"read_header_timeout", cfg.ReadHeaderTimeout.String(),
+		"write_timeout", cfg.WriteTimeout.String(),
+		"idle_timeout", cfg.IdleTimeout.String(),
+		"max_header_bytes", cfg.MaxHeaderBytes,
+		"max_header_values", cfg.MaxHeaderValueCount,
+	)
+
+	err := server.Run(ctx, cfg)
+	if err != nil {
+		return err
+	}
+	slog.InfoContext(ctx, "server stopped")
+	return nil
 }
