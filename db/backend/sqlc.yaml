@@ -8,3 +8,11 @@ sql:
         package: "gen"
         out: "sqlite/gen"
         sql_package: "database/sql"
+  - engine: "postgresql"
+    schema: "postgres/migrations"
+    queries: "postgres/queries"
+    gen:
+      go:
+        package: "gen"
+        out: "postgres/gen"
+        sql_package: "pgx/v5"
