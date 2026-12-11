@@ -20,6 +20,10 @@
 # - Text logger
 dev = false
 
+# Log level: debug, info, warn or error.
+# Dev mode forces debug, regardless of this value.
+log_level = "info"
+
 # Database connection string
 # Examples:
 #   `data/db.sqlite` (default)
