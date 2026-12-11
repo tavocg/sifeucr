@@ -30,6 +30,10 @@ func NewSQLite(ctx context.Context, connString string) (*SQLite, error) {
 	return &SQLite{Queries: gen.New(db), db: db}, nil
 }
 
+func (b *SQLite) Close() error {
+	return b.db.Close()
+}
+
 func (b *SQLite) Tx(ctx context.Context, fn func(backend.Querier) error) error {
 	tx, err := b.db.BeginTx(ctx, nil)
 	if err != nil {

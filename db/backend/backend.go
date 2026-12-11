@@ -8,6 +8,7 @@ import (
 //go:generate go tool sqlc generate
 
 type Backend interface {
+	Close() error
 	Tx(ctx context.Context, fn func(Querier) error) error
 	Querier
 }
