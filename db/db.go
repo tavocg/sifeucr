@@ -1,3 +1,4 @@
+// Package db abstracts complex database operations into a simple public API
 package db
 
 import (
