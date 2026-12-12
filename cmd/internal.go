@@ -6,6 +6,7 @@ import (
 	"runtime"
 	"strings"
 
+	"github.com/joho/godotenv"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 	"github.com/tavocg/sifeucr/meta"
@@ -14,6 +15,10 @@ import (
 var envPrefix = strings.ToUpper(meta.AppName)
 
 func initConfig() {
+	if err := godotenv.Load(); err != nil && !errors.Is(err, os.ErrNotExist) {
+		cobra.CheckErr(err)
+	}
+
 	if cfgFile != "" {
 		viper.SetConfigFile(cfgFile)
 	} else {

@@ -6,6 +6,7 @@
 # |                                                                    |
 # | 2. Environment variables, like `SIFEUCR_DEV`                       |
 # |    These are prefixed `SIFEUCR_` and are all-caps.                 |
+# |    They can also be placed in a .env file in the working directory.|
 # |                                                                    |
 # | 3. Configuration file (like this one)                              |
 # |    These are prefixed `SIFEUCR_` and are all-caps.                 |
