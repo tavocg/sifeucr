@@ -1,10 +1,10 @@
-package base
+package body
 
-type BodyParams struct {
+type Params struct {
 	Content templ.Component
 }
 
-templ body(params BodyParams) {
+templ Body(params Params) {
 	<body>
 		@header()
 		@main(params.Content)

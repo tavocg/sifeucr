@@ -1,14 +1,19 @@
 package base
 
-type PageParams struct {
-	Head  HeadParams
-	Body  BodyParams
+import (
+	"github.com/tavocg/sifeucr/views/base/body"
+	"github.com/tavocg/sifeucr/views/base/head"
+)
+
+type Params struct {
+	Head head.Params
+	Body body.Params
 }
 
-templ Page(page PageParams) {
+templ Page(page Params) {
 	<!DOCTYPE html>
 	<html>
-		@head(page.Head)
-		@body(page.Body)
+		@head.Head(page.Head)
+		@body.Body(page.Body)
 	</html>
 }

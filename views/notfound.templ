@@ -3,13 +3,15 @@ package views
 import (
 	"github.com/tavocg/sifeucr/i18n"
 	"github.com/tavocg/sifeucr/views/base"
+	"github.com/tavocg/sifeucr/views/base/body"
+	"github.com/tavocg/sifeucr/views/base/head"
 )
 
 templ NotFound(t i18n.TranslateFunc) {
 	{{ title := t("not_found.title") }}
-	@base.Page(base.PageParams{
-		Head: base.HeadParams{Title: title},
-		Body: base.BodyParams{Content: notFoundContent(title, t("not_found.home"))},
+	@base.Page(base.Params{
+		Head: head.Params{Title: title},
+		Body: body.Params{Content: notFoundContent(title, t("not_found.home"))},
 	})
 }
 

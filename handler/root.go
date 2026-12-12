@@ -11,7 +11,7 @@ func init() {
 }
 
 func root(w http.ResponseWriter, r *http.Request) {
-	b := base.Page(base.PageParams{})
+	b := base.Page(base.Params{})
 
 	if err := b.Render(r.Context(), w); err != nil {
 		w.WriteHeader(http.StatusInternalServerError)
