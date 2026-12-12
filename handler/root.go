@@ -1,8 +1,9 @@
 package handler
 
 import (
-	"fmt"
 	"net/http"
+
+	"github.com/tavocg/sifeucr/views/base"
 )
 
 func init() {
@@ -10,5 +11,9 @@ func init() {
 }
 
 func root(w http.ResponseWriter, r *http.Request) {
-	fmt.Fprintln(w, "Hello, world!")
+	b := base.Page(base.PageParams{})
+
+	if err := b.Render(r.Context(), w); err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+	}
 }

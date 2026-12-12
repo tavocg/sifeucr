@@ -1,0 +1,31 @@
+package base
+
+type BodyParams struct {
+	Content templ.Component
+}
+
+templ body(params BodyParams) {
+	<body>
+		@header()
+		@main(params.Content)
+		@footer()
+	</body>
+}
+
+templ header() {
+	<header>
+    Header
+	</header>
+}
+
+templ main(content templ.Component) {
+	<main>
+	  @content
+	</main>
+}
+
+templ footer() {
+	<footer>
+		© 2025 Secretaría de Finanzas
+	</footer>
+}
