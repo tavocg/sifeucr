@@ -10,5 +10,9 @@ import (
 var mux = http.NewServeMux()
 
 func Handler() http.Handler {
-	return middleware.Stack(mux, middleware.Log)
+	return middleware.Stack(
+		mux,
+		middleware.Log,
+		middleware.NotFound(http.HandlerFunc(notFound)),
+	)
 }
