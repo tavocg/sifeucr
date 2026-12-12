@@ -90,7 +90,6 @@ func serve(cmd *cobra.Command, args []string) error {
 		MaxHeaderValueCount: viper.GetInt("server.max_header_values"),
 	}
 
-	slog.InfoContext(ctx, "server started")
 	slog.DebugContext(ctx, "server config",
 		"host", cfg.Host,
 		"port", cfg.Port,
