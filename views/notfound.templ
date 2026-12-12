@@ -1,0 +1,19 @@
+package views
+
+import (
+	"github.com/tavocg/sifeucr/i18n"
+	"github.com/tavocg/sifeucr/views/base"
+)
+
+templ NotFound(t i18n.TranslateFunc) {
+	{{ title := t("not_found.title") }}
+	@base.Page(base.PageParams{
+		Head: base.HeadParams{Title: title},
+		Body: base.BodyParams{Content: notFoundContent(title, t("not_found.home"))},
+	})
+}
+
+templ notFoundContent(title, home string) {
+	<h1>{ title }</h1>
+	<a href="/">{ home }</a>
+}
