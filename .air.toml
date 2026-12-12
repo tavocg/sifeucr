@@ -1,0 +1,32 @@
+root = "."
+tmp_dir = "tmp"
+
+[build]
+cmd = "go build -o ./tmp/sifeucr ."
+entrypoint = ["./tmp/sifeucr", "--dev"]
+include_ext = ["go"]
+include_file = ["go.mod", "go.sum", ".env"]
+exclude_dir = ["tmp", "data", ".git"]
+exclude_regex = ["_test\\.go"]
+exclude_unchanged = true
+delay = 300
+stop_on_error = true
+send_interrupt = true
+kill_delay = "30s"
+
+[[build.rules]]
+name = "views"
+include_ext = ["templ"]
+cmd = "go generate ./views"
+delay = 300
+
+[[build.rules]]
+name = "database"
+include_dir = ["db"]
+include_ext = ["sql"]
+include_file = ["database/sqlc.yaml", "database/generate.go"]
+cmd = "go generate ./database"
+delay = 300
+
+[misc]
+clean_on_exit = true
