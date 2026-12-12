@@ -11,5 +11,7 @@ func init() {
 }
 
 var en = map[string]string{
-	"hello": "Hello, world!",
+	"hello":           "Hello, world!",
+	"not_found.title": "Page not found",
+	"not_found.home":  "Back to home",
 }
