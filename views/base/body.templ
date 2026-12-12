@@ -20,7 +20,9 @@ templ header() {
 
 templ main(content templ.Component) {
 	<main>
-	  @content
+		if content != nil {
+      @content
+		}
 	</main>
 }
 
