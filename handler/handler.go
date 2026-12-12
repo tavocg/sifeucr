@@ -1,14 +1,14 @@
 // Package handler implements handlers
 package handler
 
-import "net/http"
+import (
+	"net/http"
+
+	"github.com/tavocg/sifeucr/middleware"
+)
 
 var mux = http.NewServeMux()
 
 func Handler() http.Handler {
-	return mux
-}
-
-func Stack(mw ...http.Handler) http.Handler {
-	// TODO: Implement
+	return middleware.Stack(mux, middleware.Log)
 }
