@@ -11,6 +11,8 @@ import (
 	"strconv"
 	"sync"
 	"time"
+
+	"github.com/tavocg/sifeucr/handler"
 )
 
 // Config holds the HTTP server settings. Zero timeouts mean no timeout, and
@@ -27,20 +29,13 @@ type Config struct {
 	MaxHeaderValueCount int
 }
 
-func handler() http.Handler {
-	mux := http.NewServeMux()
-
-	mux.HandleFunc("GET /", root)
-
-	return mux
-}
-
 const shutdownTimeout = 5 * time.Second
 
 // Run starts the HTTP server and blocks until ctx is canceled or Serve fails.
 // On cancellation it tries a graceful shutdown.
 func Run(ctx context.Context, cfg Config) error {
 	srv := &http.Server{
+		Handler:             handler.Handler(),
 		Addr:                net.JoinHostPort(cfg.Host, strconv.Itoa(cfg.Port)),
 		ReadTimeout:         cfg.ReadTimeout,
 		ReadHeaderTimeout:   cfg.ReadHeaderTimeout,
@@ -49,7 +44,6 @@ func Run(ctx context.Context, cfg Config) error {
 		MaxHeaderBytes:      cfg.MaxHeaderBytes,
 		MaxHeaderValueCount: cfg.MaxHeaderValueCount,
 	}
-	srv.Handler = handler()
 
 	ln, err := net.Listen("tcp", srv.Addr)
 	if err != nil {
