@@ -7,7 +7,7 @@ import (
 )
 
 func init() {
-	mux.HandleFunc("GET /", root)
+	mux.HandleFunc("GET /{$}", root)
 }
 
 func root(w http.ResponseWriter, r *http.Request) {
