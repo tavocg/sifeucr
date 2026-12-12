@@ -45,9 +45,9 @@ func Log(next http.Handler) http.Handler {
 		}
 
 		if ww.status >= http.StatusInternalServerError {
-			slog.ErrorContext(r.Context(), "http request failed", attrs...)
+			slog.ErrorContext(r.Context(), "request failed", attrs...)
 			return
 		}
-		slog.DebugContext(r.Context(), "http request", attrs...)
+		slog.DebugContext(r.Context(), "hit", attrs...)
 	})
 }
