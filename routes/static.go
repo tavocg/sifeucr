@@ -8,7 +8,7 @@
  * See main.go for the full notice and LICENSE for the license terms.
  */
 
-package handler
+package routes
 
 import (
 	"embed"

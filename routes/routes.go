@@ -8,8 +8,8 @@
  * See main.go for the full notice and LICENSE for the license terms.
  */
 
-// Package handler implements handlers
-package handler
+// Package routes registers routes and builds the HTTP handler stack.
+package routes
 
 import (
 	"context"

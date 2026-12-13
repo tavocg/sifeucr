@@ -24,7 +24,7 @@ import (
 	"github.com/spf13/viper"
 	"github.com/tavocg/go-kick/server"
 	"sifeucr/db"
-	"sifeucr/handler"
+	"sifeucr/routes"
 )
 
 var serveCmd = &cobra.Command{
@@ -93,7 +93,7 @@ func serve(cmd *cobra.Command, args []string) error {
 		Host:                viper.GetString("server.host"),
 		Port:                port,
 		PortExplicit:        explicitPort,
-		Handler:             handler.Handler(ctx, viper.GetBool("dev")),
+		Handler:             routes.Handler(ctx, viper.GetBool("dev")),
 		MaxConns:            viper.GetInt("server.max_conns"),
 		ReadTimeout:         viper.GetDuration("server.read_timeout"),
 		ReadHeaderTimeout:   viper.GetDuration("server.read_header_timeout"),
