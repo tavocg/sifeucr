@@ -1,26 +1,67 @@
 package head
 
+import (
+	"cmp"
+
+	"github.com/tavocg/sifeucr/meta"
+)
+
 type Params struct {
 	Title           string
 	Subtitle        string
+	Author          string
 	Description     string
+	Keywords        string
+	CanonicalURL    string
+	ImageURL        string
+	ImageAlt        string
 	RobotsIndex     bool
 	GoogleTranslate bool
 }
 
 templ Head(params Params) {
+	{{
+		title := params.Title
+		if title != "" && params.Subtitle != "" {
+			title = params.Subtitle + " | " + title
+		}
+	}}
 	<head>
 		<meta charset="utf-8"/>
 		<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"/>
-		if params.Title != "" && params.Subtitle != "" {
-			<title>{ params.Subtitle + " | " + params.Title }</title>
-		} else if params.Title != "" {
-			<title>{ params.Title }</title>
+		if title != "" {
+			<title>{ title }</title>
 		}
-		if params.Description != "" {
-			<meta name="description" content={ params.Description }/>
-		}
-		if !params.RobotsIndex {
+		if params.RobotsIndex {
+			{{ description := cmp.Or(params.Description, meta.AppDescription) }}
+			{{ socialTitle := cmp.Or(title, meta.AppName) }}
+			<meta name="application-name" content={ meta.AppName }/>
+			<meta name="author" content={ cmp.Or(params.Author, meta.AppAuthor) }/>
+			<meta name="description" content={ description }/>
+			if params.Keywords != "" {
+				<meta name="keywords" content={ params.Keywords }/>
+			}
+			<meta property="og:type" content="website"/>
+			<meta property="og:site_name" content={ meta.AppName }/>
+			<meta property="og:title" content={ socialTitle }/>
+			<meta property="og:description" content={ description }/>
+			if params.CanonicalURL != "" {
+				<meta property="og:url" content={ params.CanonicalURL }/>
+			}
+			<meta name="twitter:title" content={ socialTitle }/>
+			<meta name="twitter:description" content={ description }/>
+			if params.ImageURL != "" {
+				<meta property="og:image" content={ params.ImageURL }/>
+				<meta name="twitter:image" content={ params.ImageURL }/>
+				<meta name="twitter:card" content="summary_large_image"/>
+				if params.ImageAlt != "" {
+					<meta property="og:image:alt" content={ params.ImageAlt }/>
+					<meta name="twitter:image:alt" content={ params.ImageAlt }/>
+				}
+			} else {
+				<meta name="twitter:card" content="summary"/>
+			}
+		} else {
 			<meta name="robots" content="noindex"/>
 		}
 		if !params.GoogleTranslate {
