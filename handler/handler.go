@@ -15,14 +15,14 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/tavocg/sifeucr/middleware"
+	"github.com/tavocg/go-kick/middleware"
 )
 
 var mux = http.NewServeMux()
 
 func Handler(ctx context.Context, dev bool) http.Handler {
 	mws := []middleware.Middleware{
-		middleware.Log,
+		middleware.Slog(),
 		middleware.NotFound(http.HandlerFunc(notFound)),
 	}
 	if dev {

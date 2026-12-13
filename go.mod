@@ -11,6 +11,8 @@ require (
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/viper v1.21.0
 	github.com/tavocg/go-kick/localize v1.0.0
+	github.com/tavocg/go-kick/middleware v1.0.0
+	github.com/tavocg/go-kick/server v1.0.0
 )
 
 require (

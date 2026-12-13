@@ -137,6 +137,10 @@ github.com/subosito/gotenv v1.6.0 h1:9NlTDc1FTs4qu0DDq7AEtTPNw6SVm7uBMsUCUjABIf8
 github.com/subosito/gotenv v1.6.0/go.mod h1:Dk4QP5c2W3ibzajGcXpNraDfq2IrhjMIvMSWPKKo0FU=
 github.com/tavocg/go-kick/localize v1.0.0 h1:Pph0gd0de2qntnltw5QDPeNIsAK9sGNfvl4sf2/aTZA=
 github.com/tavocg/go-kick/localize v1.0.0/go.mod h1:cHI46va298txNPHJsIybmG7LceiteyBdqfOlGiFJJFo=
+github.com/tavocg/go-kick/middleware v1.0.0 h1:AfyldA7Kon9w3T8mZLd9jclrV7MN7qw23q3AIF011Og=
+github.com/tavocg/go-kick/middleware v1.0.0/go.mod h1:mpiqJVgI4p3qG92N/4uoHoimRznFGNlS+jxtAMGWFi8=
+github.com/tavocg/go-kick/server v1.0.0 h1:HYcnI9LNCzJVstxRBQovaCReBPJPd0lROZhs6pn0xjc=
+github.com/tavocg/go-kick/server v1.0.0/go.mod h1:kZN3ufmeo+CTuqkuOQ9dEj5nnrmIbYW4pT1+6Dw5zvc=
 github.com/tetratelabs/wazero v1.11.0 h1:+gKemEuKCTevU4d7ZTzlsvgd1uaToIDtlQlmNbwqYhA=
 github.com/tetratelabs/wazero v1.11.0/go.mod h1:eV28rsN8Q+xwjogd7f4/Pp4xFxO7uOGbLcD/LzB1wiU=
 github.com/wasilibs/go-pgquery v0.0.0-20250409022910-10ac41983c07 h1:mJdDDPblDfPe7z7go8Dvv1AJQDI3eQ/5xith3q2mFlo=
