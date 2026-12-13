@@ -12,6 +12,7 @@ package middleware
 
 import (
 	"bytes"
+	"context"
 	"fmt"
 	"net/http"
 	"strconv"
@@ -34,19 +35,22 @@ var reloadScript = []byte(`<script>new EventSource("` + reloadPath + `").onmessa
 // Reload injects a live-reload script into HTML responses. The script keeps an
 // EventSource open; when the process restarts the browser reconnects, sees a
 // new server ID and reloads the page. EventSource already handles retries.
-func Reload(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == reloadPath {
-			serveReload(w, r)
-			return
-		}
-		i := &injectWriter{ResponseWriter: w}
-		next.ServeHTTP(i, r)
-		i.commit()
-	})
+// ctx is canceled on shutdown so open streams do not block http.Server.Shutdown.
+func Reload(ctx context.Context) Middleware {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path == reloadPath {
+				serveReload(ctx, w, r)
+				return
+			}
+			i := &injectWriter{ResponseWriter: w}
+			next.ServeHTTP(i, r)
+			i.commit()
+		})
+	}
 }
 
-func serveReload(w http.ResponseWriter, r *http.Request) {
+func serveReload(ctx context.Context, w http.ResponseWriter, r *http.Request) {
 	f, ok := w.(http.Flusher)
 	if !ok {
 		http.Error(w, "streaming unsupported", http.StatusInternalServerError)
@@ -57,7 +61,11 @@ func serveReload(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 	fmt.Fprintf(w, "data: %s\n\n", reloadID)
 	f.Flush()
-	<-r.Context().Done() // the stream closes when the server restarts
+	// The stream closes when the client disconnects or the app shuts down.
+	select {
+	case <-ctx.Done():
+	case <-r.Context().Done():
+	}
 }
 
 // injectWriter buffers a response so Reload can insert its script right before

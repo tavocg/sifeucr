@@ -12,6 +12,7 @@
 package handler
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/tavocg/sifeucr/middleware"
@@ -19,14 +20,14 @@ import (
 
 var mux = http.NewServeMux()
 
-func Handler(dev bool) http.Handler {
+func Handler(ctx context.Context, dev bool) http.Handler {
 	mws := []middleware.Middleware{
 		middleware.Log,
 		middleware.NotFound(http.HandlerFunc(notFound)),
 	}
 	if dev {
 		// Outermost, so it also sees the 404 page and serves the reload stream.
-		mws = append([]middleware.Middleware{middleware.Reload}, mws...)
+		mws = append([]middleware.Middleware{middleware.Reload(ctx)}, mws...)
 	}
 	return middleware.Stack(mux, mws...)
 }

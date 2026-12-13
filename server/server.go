@@ -47,7 +47,7 @@ const shutdownTimeout = 5 * time.Second
 // On cancellation it tries a graceful shutdown.
 func Run(ctx context.Context, cfg Config) error {
 	srv := &http.Server{
-		Handler:             handler.Handler(cfg.Dev),
+		Handler:             handler.Handler(ctx, cfg.Dev),
 		Addr:                net.JoinHostPort(cfg.Host, strconv.Itoa(cfg.Port)),
 		ReadTimeout:         cfg.ReadTimeout,
 		ReadHeaderTimeout:   cfg.ReadHeaderTimeout,
