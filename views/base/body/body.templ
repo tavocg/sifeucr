@@ -1,5 +1,7 @@
 package body
 
+import "github.com/tavocg/sifeucr/meta"
+
 type Params struct {
 	Content templ.Component
 }
@@ -28,6 +30,6 @@ templ main(content templ.Component) {
 
 templ footer() {
 	<footer>
-		© 2025 Secretaría de Finanzas
+		© { meta.AppYear } { meta.AppAuthor }
 	</footer>
 }
