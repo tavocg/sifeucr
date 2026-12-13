@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"log/slog"
 	"net/http"
 
 	"github.com/tavocg/sifeucr/i18n"
@@ -9,10 +8,13 @@ import (
 )
 
 func notFound(w http.ResponseWriter, r *http.Request) {
+	w.Header().Add("Vary", "Accept-Language")
+
 	t := i18n.T(r.Header.Get("Accept-Language"))
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	w.WriteHeader(http.StatusNotFound)
-	if err := views.NotFound(t).Render(r.Context(), w); err != nil {
-		slog.ErrorContext(r.Context(), "failed to render 404 page", "err", err)
-	}
+
+	respond(w, r, response{
+		Status: http.StatusNotFound,
+		HTML:   views.NotFound(t),
+		JSON:   map[string]string{"error": t("not_found.title")},
+	})
 }
