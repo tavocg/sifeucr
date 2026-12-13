@@ -59,7 +59,7 @@ func serveReload(ctx context.Context, w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/event-stream")
 	w.Header().Set("Cache-Control", "no-cache")
 	w.WriteHeader(http.StatusOK)
-	fmt.Fprintf(w, "data: %s\n\n", reloadID)
+	fmt.Fprintf(w, "retry: 250\ndata: %s\n\n", reloadID)
 	f.Flush()
 	// The stream closes when the client disconnects or the app shuts down.
 	select {
