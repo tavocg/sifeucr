@@ -13,7 +13,7 @@ package head
 import (
 	"cmp"
 
-	"sifeucr/meta"
+	"sifeucr/i18n"
 )
 
 type Params struct {
@@ -43,16 +43,16 @@ templ Head(params Params) {
 			<title>{ title }</title>
 		}
 		if params.RobotsIndex {
-			{{ description := cmp.Or(params.Description, meta.Description) }}
-			{{ socialTitle := cmp.Or(title, meta.Name) }}
-			<meta name="application-name" content={ meta.Name }/>
-			<meta name="author" content={ cmp.Or(params.Author, meta.Author) }/>
+			{{ description := cmp.Or(params.Description, i18n.AppDescription) }}
+			{{ socialTitle := cmp.Or(title, i18n.AppName) }}
+			<meta name="application-name" content={ i18n.AppName }/>
+			<meta name="author" content={ cmp.Or(params.Author, i18n.AppAuthor) }/>
 			<meta name="description" content={ description }/>
 			if params.Keywords != "" {
 				<meta name="keywords" content={ params.Keywords }/>
 			}
 			<meta property="og:type" content="website"/>
-			<meta property="og:site_name" content={ meta.Name }/>
+			<meta property="og:site_name" content={ i18n.AppName }/>
 			<meta property="og:title" content={ socialTitle }/>
 			<meta property="og:description" content={ description }/>
 			if params.CanonicalURL != "" {

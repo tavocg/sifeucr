@@ -10,7 +10,7 @@
 
 package body
 
-import "sifeucr/meta"
+import "sifeucr/i18n"
 
 type Params struct {
 	Content templ.Component
@@ -40,6 +40,6 @@ templ main(content templ.Component) {
 
 templ footer() {
 	<footer>
-		© { meta.Year } { meta.Author }
+		© { i18n.AppYear } { i18n.AppAuthor }
 	</footer>
 }

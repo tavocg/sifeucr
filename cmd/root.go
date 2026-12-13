@@ -30,14 +30,14 @@ import (
 
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
-	"sifeucr/meta"
+	"sifeucr/i18n"
 )
 
 var cfgFile string
 
 var rootCmd = &cobra.Command{
-	Use:   meta.Name,
-	Short: meta.Description,
+	Use:   i18n.AppName,
+	Short: i18n.AppDescription,
 	RunE:  serve,
 }
 
@@ -51,7 +51,7 @@ func Execute() {
 func init() {
 	cobra.OnInitialize(initConfig, initLogger)
 
-	rootCmd.PersistentFlags().StringVar(&cfgFile, "config", "", "config file (default \""+meta.Name+".toml"+"\")")
+	rootCmd.PersistentFlags().StringVar(&cfgFile, "config", "", "config file (default \""+i18n.AppName+".toml"+"\")")
 
 	rootCmd.PersistentFlags().Bool("dev", false, "dev mode")
 	cobra.CheckErr(viper.BindPFlag("dev", rootCmd.PersistentFlags().Lookup("dev")))

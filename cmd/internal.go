@@ -19,10 +19,10 @@ import (
 	"github.com/joho/godotenv"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
-	"sifeucr/meta"
+	"sifeucr/i18n"
 )
 
-var envPrefix = strings.ToUpper(meta.Name)
+var envPrefix = strings.ToUpper(i18n.AppName)
 
 func initConfig() {
 	if err := godotenv.Load(); err != nil && !errors.Is(err, os.ErrNotExist) {
@@ -37,7 +37,7 @@ func initConfig() {
 		}
 
 		viper.SetConfigType("toml")
-		viper.SetConfigName(meta.Name)
+		viper.SetConfigName(i18n.AppName)
 	}
 
 	viper.SetEnvPrefix(envPrefix)
