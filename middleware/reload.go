@@ -1,11 +1,11 @@
 /*
- * sifeucr - Sistema Integrado de la FEUCR
+ * Live-reload middleware
  *
  * © 2026 Gustavo Calvo <gustavo.calvogutierrez@ucr.ac.cr>
  *
  * SPDX-License-Identifier: GPL-3.0-or-later
  *
- * See main.go for the full notice and LICENSE for the license terms.
+ * See LICENSE for the license terms.
  */
 
 package middleware
@@ -20,30 +20,38 @@ import (
 	"time"
 )
 
-// reloadPath is served by Reload itself, before the application mux sees it.
-const reloadPath = "/__sifeucr_reload"
+// ReloadPath is the default SSE endpoint used by Reload.
+const ReloadPath = "/__reload"
 
-// reloadID is different on every process start. A page reloads only when it
-// reconnects to a different server (e.g. after Air restarts the binary), so a
+// instanceID changes on every process start. A page reloads only when it
+// reconnects to a different server (e.g. after the binary is restarted), so a
 // transient network drop against the same process does not cause a reload.
-var reloadID = strconv.FormatInt(time.Now().UnixNano(), 36)
-
-var reloadScript = []byte(`<script>new EventSource("` + reloadPath + `").onmessage=e=>{` +
-	`if(window.__sifeucrID&&e.data!==window.__sifeucrID)location.reload();` +
-	`window.__sifeucrID=e.data}</script>`)
+var instanceID = strconv.FormatInt(time.Now().UnixNano(), 36)
 
 // Reload injects a live-reload script into HTML responses. The script keeps an
 // EventSource open; when the process restarts the browser reconnects, sees a
-// new server ID and reloads the page. EventSource already handles retries.
-// ctx is canceled on shutdown so open streams do not block http.Server.Shutdown.
-func Reload(ctx context.Context) Middleware {
+// new server ID and reloads the page. EventSource already handles retries, and
+// the "retry" field makes them fast. ctx is canceled on shutdown so open streams
+// do not block http.Server.Shutdown.
+//
+// The optional endpoint overrides ReloadPath. The returned middleware has no
+// dependency on other files in this package, so it can be copied as-is.
+func Reload(ctx context.Context, endpoint ...string) func(http.Handler) http.Handler {
+	path := ReloadPath
+	if len(endpoint) > 0 && endpoint[0] != "" {
+		path = endpoint[0]
+	}
+	// The id is closure-local: no globals are added to the page.
+	script := []byte(`<script>(()=>{let id;new EventSource("` + path +
+		`").onmessage=e=>{if(id&&e.data!==id)location.reload();id=e.data}})()</script>`)
+
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if r.URL.Path == reloadPath {
+			if r.URL.Path == path {
 				serveReload(ctx, w, r)
 				return
 			}
-			i := &injectWriter{ResponseWriter: w}
+			i := &injectWriter{ResponseWriter: w, script: script}
 			next.ServeHTTP(i, r)
 			i.commit()
 		})
@@ -59,7 +67,7 @@ func serveReload(ctx context.Context, w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/event-stream")
 	w.Header().Set("Cache-Control", "no-cache")
 	w.WriteHeader(http.StatusOK)
-	fmt.Fprintf(w, "retry: 250\ndata: %s\n\n", reloadID)
+	fmt.Fprintf(w, "retry: 250\ndata: %s\n\n", instanceID)
 	f.Flush()
 	// The stream closes when the client disconnects or the app shuts down.
 	select {
@@ -72,6 +80,7 @@ func serveReload(ctx context.Context, w http.ResponseWriter, r *http.Request) {
 // </body>. Status code and headers set by the handler are preserved.
 type injectWriter struct {
 	http.ResponseWriter
+	script []byte
 	body   bytes.Buffer
 	status int
 }
@@ -88,7 +97,7 @@ func (w *injectWriter) commit() {
 		if i := bytes.Index(body, []byte("</body>")); i >= 0 {
 			var b bytes.Buffer
 			b.Write(body[:i])
-			b.Write(reloadScript)
+			b.Write(w.script)
 			b.Write(body[i:])
 			body = b.Bytes()
 		}
