@@ -72,6 +72,10 @@ func serve(cmd *cobra.Command, args []string) error {
 	if port < 1 || port > 65535 {
 		return fmt.Errorf("invalid port: %d", port)
 	}
+	// A port coming from a flag, an env var (including .env) or the config file
+	// is a request: never silently move to another one if it cannot be bound.
+	_, fromEnv := os.LookupEnv(envPrefix + "_PORT")
+	explicitPort := cmd.Flags().Changed("port") || fromEnv || viper.InConfig("server.port")
 	if viper.GetInt("server.max_conns") < 0 {
 		return fmt.Errorf("max-conns cannot be negative")
 	}
@@ -87,6 +91,8 @@ func serve(cmd *cobra.Command, args []string) error {
 	cfg := server.Config{
 		Host:                viper.GetString("server.host"),
 		Port:                port,
+		PortExplicit:        explicitPort,
+		Dev:                 viper.GetBool("dev"),
 		MaxConns:            viper.GetInt("server.max_conns"),
 		ReadTimeout:         viper.GetDuration("server.read_timeout"),
 		ReadHeaderTimeout:   viper.GetDuration("server.read_header_timeout"),

@@ -19,10 +19,14 @@ import (
 
 var mux = http.NewServeMux()
 
-func Handler() http.Handler {
-	return middleware.Stack(
-		mux,
+func Handler(dev bool) http.Handler {
+	mws := []middleware.Middleware{
 		middleware.Log,
 		middleware.NotFound(http.HandlerFunc(notFound)),
-	)
+	}
+	if dev {
+		// Outermost, so it also sees the 404 page and serves the reload stream.
+		mws = append([]middleware.Middleware{middleware.Reload}, mws...)
+	}
+	return middleware.Stack(mux, mws...)
 }

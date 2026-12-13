@@ -34,6 +34,8 @@ db = "data/db.sqlite"
 
 [server]
 host = "127.0.0.1"
+# When unset, the first available port from 8080 is used. Setting it here (or
+# with SIFEUCR_PORT / --port) requires that exact port to be available.
 port = 8080
 max_conns = 100
 read_timeout = "30s"

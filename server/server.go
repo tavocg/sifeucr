@@ -30,6 +30,8 @@ import (
 type Config struct {
 	Host                string
 	Port                int
+	PortExplicit        bool // fail instead of trying the next port when Port is busy
+	Dev                 bool
 	MaxConns            int
 	ReadTimeout         time.Duration
 	ReadHeaderTimeout   time.Duration
@@ -45,7 +47,7 @@ const shutdownTimeout = 5 * time.Second
 // On cancellation it tries a graceful shutdown.
 func Run(ctx context.Context, cfg Config) error {
 	srv := &http.Server{
-		Handler:             handler.Handler(),
+		Handler:             handler.Handler(cfg.Dev),
 		Addr:                net.JoinHostPort(cfg.Host, strconv.Itoa(cfg.Port)),
 		ReadTimeout:         cfg.ReadTimeout,
 		ReadHeaderTimeout:   cfg.ReadHeaderTimeout,
@@ -56,6 +58,13 @@ func Run(ctx context.Context, cfg Config) error {
 	}
 
 	ln, err := net.Listen("tcp", srv.Addr)
+	if err != nil && !cfg.PortExplicit {
+		// No port was requested explicitly: use the first one available from
+		// cfg.Port onwards. Bind in the loop itself to avoid a check/use race.
+		for p := cfg.Port + 1; p <= 65535 && err != nil; p++ {
+			ln, err = net.Listen("tcp", net.JoinHostPort(cfg.Host, strconv.Itoa(p)))
+		}
+	}
 	if err != nil {
 		return fmt.Errorf("listen on %s: %w", srv.Addr, err)
 	}
