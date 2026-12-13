@@ -22,7 +22,7 @@
 
 package main
 
-import "github.com/tavocg/sifeucr/cmd"
+import "sifeucr/cmd"
 
 func main() {
 	cmd.Execute()

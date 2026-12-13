@@ -13,7 +13,7 @@ package handler
 import (
 	"net/http"
 
-	"github.com/tavocg/sifeucr/views/base"
+	"sifeucr/views/base"
 )
 
 func init() {

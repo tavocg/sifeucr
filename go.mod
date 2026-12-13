@@ -1,4 +1,4 @@
-module github.com/tavocg/sifeucr
+module sifeucr
 
 go 1.27.4
 

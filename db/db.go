@@ -17,11 +17,11 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/tavocg/sifeucr/db/backend"
-	"github.com/tavocg/sifeucr/db/backend/glue"
-	"github.com/tavocg/sifeucr/db/backend/mysql"
-	"github.com/tavocg/sifeucr/db/backend/postgres"
-	"github.com/tavocg/sifeucr/db/backend/sqlite"
+	"sifeucr/db/backend"
+	"sifeucr/db/backend/glue"
+	"sifeucr/db/backend/mysql"
+	"sifeucr/db/backend/postgres"
+	"sifeucr/db/backend/sqlite"
 )
 
 var store struct {

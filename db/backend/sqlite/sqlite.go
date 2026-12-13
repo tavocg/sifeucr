@@ -20,9 +20,9 @@ import (
 	"github.com/ncruces/go-sqlite3"
 	driver "github.com/ncruces/go-sqlite3/driver"
 	_ "github.com/ncruces/go-sqlite3/embed"
-	"github.com/tavocg/sifeucr/db/backend"
-	"github.com/tavocg/sifeucr/db/backend/migration"
-	"github.com/tavocg/sifeucr/db/backend/sqlite/gen"
+	"sifeucr/db/backend"
+	"sifeucr/db/backend/migration"
+	"sifeucr/db/backend/sqlite/gen"
 )
 
 type SQLite struct {

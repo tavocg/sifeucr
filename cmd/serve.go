@@ -23,8 +23,8 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 	"github.com/tavocg/go-kick/server"
-	"github.com/tavocg/sifeucr/db"
-	"github.com/tavocg/sifeucr/handler"
+	"sifeucr/db"
+	"sifeucr/handler"
 )
 
 var serveCmd = &cobra.Command{

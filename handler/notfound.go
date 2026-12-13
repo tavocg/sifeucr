@@ -13,8 +13,8 @@ package handler
 import (
 	"net/http"
 
-	"github.com/tavocg/sifeucr/i18n"
-	"github.com/tavocg/sifeucr/views"
+	"sifeucr/i18n"
+	"sifeucr/views"
 )
 
 func notFound(w http.ResponseWriter, r *http.Request) {

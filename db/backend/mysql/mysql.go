@@ -21,9 +21,9 @@ import (
 	"strings"
 
 	driver "github.com/go-sql-driver/mysql"
-	"github.com/tavocg/sifeucr/db/backend"
-	"github.com/tavocg/sifeucr/db/backend/migration"
-	"github.com/tavocg/sifeucr/db/backend/mysql/gen"
+	"sifeucr/db/backend"
+	"sifeucr/db/backend/migration"
+	"sifeucr/db/backend/mysql/gen"
 )
 
 type MySQL struct {

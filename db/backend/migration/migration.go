@@ -19,7 +19,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/tavocg/sifeucr/db/backend"
+	"sifeucr/db/backend"
 )
 
 // Run applies every *.up.sql file under "migrations" in filename order, then

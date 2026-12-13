@@ -17,9 +17,9 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/tavocg/sifeucr/db/backend"
-	"github.com/tavocg/sifeucr/db/backend/migration"
-	"github.com/tavocg/sifeucr/db/backend/postgres/gen"
+	"sifeucr/db/backend"
+	"sifeucr/db/backend/migration"
+	"sifeucr/db/backend/postgres/gen"
 )
 
 type Postgres struct {
