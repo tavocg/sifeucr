@@ -43,16 +43,16 @@ templ Head(params Params) {
 			<title>{ title }</title>
 		}
 		if params.RobotsIndex {
-			{{ description := cmp.Or(params.Description, meta.AppDescription) }}
-			{{ socialTitle := cmp.Or(title, meta.AppName) }}
-			<meta name="application-name" content={ meta.AppName }/>
-			<meta name="author" content={ cmp.Or(params.Author, meta.AppAuthor) }/>
+			{{ description := cmp.Or(params.Description, meta.Description) }}
+			{{ socialTitle := cmp.Or(title, meta.Name) }}
+			<meta name="application-name" content={ meta.Name }/>
+			<meta name="author" content={ cmp.Or(params.Author, meta.Author) }/>
 			<meta name="description" content={ description }/>
 			if params.Keywords != "" {
 				<meta name="keywords" content={ params.Keywords }/>
 			}
 			<meta property="og:type" content="website"/>
-			<meta property="og:site_name" content={ meta.AppName }/>
+			<meta property="og:site_name" content={ meta.Name }/>
 			<meta property="og:title" content={ socialTitle }/>
 			<meta property="og:description" content={ description }/>
 			if params.CanonicalURL != "" {

@@ -12,8 +12,8 @@
 package meta
 
 const (
-	AppName        = "sifeucr"
-	AppDescription = "Sistema Integrado de la FEUCR"
-	AppYear        = 2025
-	AppAuthor      = "Secretaría de Finanzas"
+	Name        = "sifeucr"
+	Description = "Sistema Integrado de la FEUCR"
+	Year        = 2025
+	Author      = "Secretaría de Finanzas"
 )

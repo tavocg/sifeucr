@@ -22,7 +22,7 @@ import (
 	"github.com/tavocg/sifeucr/meta"
 )
 
-var envPrefix = strings.ToUpper(meta.AppName)
+var envPrefix = strings.ToUpper(meta.Name)
 
 func initConfig() {
 	if err := godotenv.Load(); err != nil && !errors.Is(err, os.ErrNotExist) {
@@ -37,7 +37,7 @@ func initConfig() {
 		}
 
 		viper.SetConfigType("toml")
-		viper.SetConfigName(meta.AppName)
+		viper.SetConfigName(meta.Name)
 	}
 
 	viper.SetEnvPrefix(envPrefix)
